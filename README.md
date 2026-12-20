@@ -21,4 +21,4 @@ Data: `%APPDATA%\Kokoro\kokoro.db` · Logs: `%APPDATA%\Kokoro\logs\main.log`
 ## Status
 
 - [x] Phase 0 — Foundations (scaffold, DB + migrations, typed IPC, clock, event bus, logging, tests)
-- [ ] Phase 1 — v0.1 Alive
+- [x] Phase 1 — v0.1 Alive (sprite idle + blink, click-through, drag + saved position, panel, menus, tray)

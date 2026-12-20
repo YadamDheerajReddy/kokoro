@@ -1,17 +1,17 @@
 // The one place that registers every IPC channel with Electron (TRD §3).
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
-import { INVOKE_CHANNELS } from '@shared/ipc-contract'
+import { INVOKE_CHANNELS, type InvokeChannel } from '@shared/ipc-contract'
 import { createRoutes, dispatch, type RouterDeps } from './router'
 import { log } from '../logger'
 
-export function registerIpcHandlers(
-  deps: RouterDeps,
-  isTrustedSender: (e: IpcMainInvokeEvent) => boolean
-): void {
+/** Decides whether the sending window may use this channel (e.g. avatar:* only from the avatar). */
+export type SenderCheck = (event: IpcMainInvokeEvent, channel: InvokeChannel) => boolean
+
+export function registerIpcHandlers(deps: RouterDeps, isAllowed: SenderCheck): void {
   const routes = createRoutes(deps)
   for (const channel of INVOKE_CHANNELS) {
     ipcMain.handle(channel, async (event, payload: unknown) => {
-      if (!isTrustedSender(event)) {
+      if (!isAllowed(event, channel)) {
         log.warn(`[ipc] rejected ${channel} from untrusted sender`)
         throw new Error('Untrusted sender')
       }

@@ -4,22 +4,33 @@ body,
   background: transparent;
   overflow: hidden;
   height: 100%;
+  margin: 0;
 }
 
-.avatar-stage {
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  padding: 0 8px 4px 0;
+/* Only this box catches the mouse; everything else in the window is click-through. */
+.sprite-hit {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
 }
 
-/* Temporary stand-in until the sprite sheets exist (Phase 1). */
-.placeholder-blob {
-  width: 72px;
-  height: 64px;
-  border-radius: 50% 50% 44% 44%;
-  background: #b9a7ff;
-  border: 3px solid #2d2170;
-  box-shadow: inset -8px -6px 0 #7c5cff;
+.sprite-hit:active {
+  cursor: grabbing;
+}
+
+.sprite {
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  will-change: background-position;
+}
+
+/* Walks the strip frame by frame: 0 → −frames × size, with steps(frames). */
+@keyframes kokoro-play {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--frames) * var(--size) * -1);
+  }
 }
