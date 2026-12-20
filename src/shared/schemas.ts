@@ -39,7 +39,13 @@ export const settingsSchemas = {
   'sched.moodSlotsDone': z.object({ day: localDay, slots: z.array(z.number().int()) }).nullable(),
   'sched.snoozeUntil': isoString.nullable(),
   backoff: z
-    .object({ day: localDay, active: z.boolean(), recent: z.array(outcomeSchema).max(10) })
+    .object({
+      day: localDay,
+      active: z.boolean(),
+      recent: z.array(outcomeSchema).max(10),
+      /** Outcomes recorded since back-off switched on (see core/backoff.ts). */
+      sinceOn: z.number().int().min(0).default(0)
+    })
     .nullable()
 } as const
 
@@ -106,3 +112,14 @@ export const avatarInteractiveReq = z.object({ interactive: z.boolean() }).stric
 
 const delta = z.number().finite().min(-10_000).max(10_000)
 export const avatarDragReq = z.object({ dx: delta, dy: delta }).strict()
+
+export const bubbleSizeReq = z.object({ height: z.number().finite().min(0).max(2000) }).strict()
+
+export const bubbleRespondReq = z
+  .object({
+    id: z.string().min(1).max(100),
+    action: z.enum(['reply', 'dismiss', 'timeout']),
+    value: z.string().max(500).optional(),
+    typed: z.boolean().optional()
+  })
+  .strict()

@@ -4,6 +4,7 @@ import type { AvatarState } from '@shared/types'
 import { SPRITE_PX } from '@shared/avatarLayout'
 import idleUrl from '../assets/sprites/kokoro_idle.png'
 import blinkUrl from '../assets/sprites/kokoro_blink.png'
+import talkUrl from '../assets/sprites/kokoro_talk.png'
 
 interface Sheet {
   src: string
@@ -15,7 +16,8 @@ interface Sheet {
 // More states (talk, celebrate, sleeping, focus…) are added as their phases arrive.
 const SHEETS: Partial<Record<AvatarState, Sheet>> = {
   idle: { src: idleUrl, frames: 4, fps: 4, loop: true },
-  blink: { src: blinkUrl, frames: 3, fps: 10, loop: false }
+  blink: { src: blinkUrl, frames: 3, fps: 10, loop: false },
+  talk: { src: talkUrl, frames: 4, fps: 8, loop: true }
 }
 
 export const HAS_SHEET = (s: AvatarState): boolean => s in SHEETS

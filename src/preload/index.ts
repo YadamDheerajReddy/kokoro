@@ -30,10 +30,21 @@ const api = {
     dragEnd: () => invoke('avatar:dragEnd'),
     click: () => invoke('avatar:click'),
     contextMenu: () => invoke('avatar:contextMenu'),
-    getState: () => invoke('avatar:getState')
+    getState: () => invoke('avatar:getState'),
+    bubbleSize: (height: number) => invoke('avatar:bubbleSize', { height }),
+    focusInput: () => invoke('avatar:focusInput')
+  },
+  bubble: {
+    respond: (req: InvokeReq<'bubble:respond'>) => invoke('bubble:respond', req)
   },
   panel: {
     hide: () => invoke('panel:hide')
+  },
+  checkins: {
+    today: () => invoke('checkins:today')
+  },
+  status: {
+    get: () => invoke('status:get')
   },
   settings: {
     getAll: () => invoke('settings:get') as Promise<Settings>,

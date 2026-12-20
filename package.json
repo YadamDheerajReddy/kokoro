@@ -1,7 +1,7 @@
 {
   "name": "kokoro",
   "productName": "Kokoro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A cheeky, respectful desk buddy that quietly turns your day into a work log.",
   "main": "./out/main/index.js",
   "author": "Yadam Dheeraj Reddy",
