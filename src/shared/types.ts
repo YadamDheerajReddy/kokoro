@@ -17,6 +17,18 @@ export type AvatarState =
   | 'focus'
   | 'proud'
 
+export type AvatarScale = 2 | 3 | 4
+
+/** Payload of the main → avatar `avatar:state` event (Backend Schema §5.2). */
+export interface AvatarStatePayload {
+  base: AvatarState
+  oneShot?: AvatarState
+  scale: AvatarScale
+  reducedMotion: boolean
+}
+
+export type PanelRoute = 'today' | 'log' | 'week' | 'memory' | 'settings' | 'wrapup' | 'onboarding'
+
 export interface Project {
   id: number
   name: string

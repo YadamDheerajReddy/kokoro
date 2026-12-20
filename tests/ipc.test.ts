@@ -11,9 +11,23 @@ import { SETTINGS_DEFAULTS } from '../src/shared/schemas'
 function setup() {
   const settings = new SettingsRepo(openMemoryDatabase())
   const bus = new EventBus()
+  const avatar = {
+    setInteractive: vi.fn(),
+    dragBy: vi.fn(),
+    dragEnd: vi.fn(),
+    click: vi.fn(),
+    contextMenu: vi.fn(),
+    getState: vi.fn(() => ({
+      base: 'idle' as const,
+      scale: 3 as const,
+      reducedMotion: false
+    }))
+  }
   const routes = createRoutes({
     settings,
     bus,
+    avatar,
+    hidePanel: vi.fn(),
     appInfo: () => ({
       version: 'test',
       electron: 'test',
@@ -24,8 +38,34 @@ function setup() {
     }),
     quit: vi.fn()
   })
-  return { routes, bus, settings }
+  return { routes, bus, settings, avatar }
 }
+
+describe('avatar IPC', () => {
+  it('forwards a valid drag delta', async () => {
+    const { routes, avatar } = setup()
+    await dispatch(routes, 'avatar:drag', { dx: 5, dy: -3 })
+    expect(avatar.dragBy).toHaveBeenCalledWith(5, -3)
+  })
+
+  it.each([
+    ['non-numeric delta', 'avatar:drag', { dx: 'a', dy: 0 }],
+    ['infinite delta', 'avatar:drag', { dx: Infinity, dy: 0 }],
+    ['huge delta', 'avatar:drag', { dx: 1e9, dy: 0 }],
+    ['missing flag', 'avatar:setInteractive', {}],
+    ['payload on click', 'avatar:click', { x: 1 }]
+  ] as const)('rejects %s', async (_label, channel, payload) => {
+    const { routes, avatar } = setup()
+    await expect(dispatch(routes, channel, payload)).rejects.toBeInstanceOf(IpcValidationError)
+    expect(avatar.dragBy).not.toHaveBeenCalled()
+    expect(avatar.click).not.toHaveBeenCalled()
+  })
+
+  it('avatar:getState returns the current state', async () => {
+    const { routes } = setup()
+    expect(await dispatch(routes, 'avatar:getState', undefined)).toMatchObject({ base: 'idle' })
+  })
+})
 
 describe('IPC router', () => {
   it('has a route for every channel in the contract', () => {

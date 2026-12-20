@@ -30,3 +30,31 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
+
+/* Panel window is transparent so the shell can have rounded corners. */
+html:has(.panel-shell),
+html:has(.panel-shell) body {
+  background: transparent;
+  overflow: hidden;
+}
+
+.panel-enter {
+  animation: panel-in 160ms ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter {
+    animation: none;
+  }
+}

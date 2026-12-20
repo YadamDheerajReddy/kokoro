@@ -24,6 +24,17 @@ function invoke<C extends InvokeChannel>(channel: C, req?: InvokeReq<C>): Promis
 }
 
 const api = {
+  avatar: {
+    setInteractive: (interactive: boolean) => invoke('avatar:setInteractive', { interactive }),
+    drag: (dx: number, dy: number) => invoke('avatar:drag', { dx, dy }),
+    dragEnd: () => invoke('avatar:dragEnd'),
+    click: () => invoke('avatar:click'),
+    contextMenu: () => invoke('avatar:contextMenu'),
+    getState: () => invoke('avatar:getState')
+  },
+  panel: {
+    hide: () => invoke('panel:hide')
+  },
   settings: {
     getAll: () => invoke('settings:get') as Promise<Settings>,
     get: <K extends SettingKey>(key: K) =>

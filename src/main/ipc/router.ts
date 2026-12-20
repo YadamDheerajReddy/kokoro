@@ -2,14 +2,33 @@
 // validates its payload). Kept free of Electron imports so it is unit-testable.
 import { z } from 'zod'
 import type { InvokeChannel, InvokeReq, InvokeRes } from '@shared/ipc-contract'
-import { emptyReq, settingsGetReq, settingsSetReq, type SettingKey } from '@shared/schemas'
+import {
+  avatarDragReq,
+  avatarInteractiveReq,
+  emptyReq,
+  settingsGetReq,
+  settingsSetReq,
+  type SettingKey
+} from '@shared/schemas'
 import type { SettingsRepo } from '../db/repos/settingsRepo'
 import type { EventBus } from '../core/eventBus'
-import type { AppInfo } from '@shared/types'
+import type { AppInfo, AvatarStatePayload } from '@shared/types'
+
+/** What the avatar window can ask main to do (implemented by AvatarController). */
+export interface AvatarActions {
+  setInteractive(interactive: boolean): void
+  dragBy(dx: number, dy: number): void
+  dragEnd(): void
+  click(): void
+  contextMenu(): void
+  getState(): AvatarStatePayload
+}
 
 export interface RouterDeps {
   settings: SettingsRepo
   bus: EventBus
+  avatar: AvatarActions
+  hidePanel: () => void
   appInfo: () => AppInfo
   quit: () => void
 }
@@ -28,7 +47,18 @@ export class IpcValidationError extends Error {
 }
 
 export function createRoutes(deps: RouterDeps): Routes {
+  const { avatar } = deps
   return {
+    'avatar:setInteractive': {
+      schema: avatarInteractiveReq,
+      handler: (req) => avatar.setInteractive(req.interactive)
+    },
+    'avatar:drag': { schema: avatarDragReq, handler: (req) => avatar.dragBy(req.dx, req.dy) },
+    'avatar:dragEnd': { schema: emptyReq, handler: () => avatar.dragEnd() },
+    'avatar:click': { schema: emptyReq, handler: () => avatar.click() },
+    'avatar:contextMenu': { schema: emptyReq, handler: () => avatar.contextMenu() },
+    'avatar:getState': { schema: emptyReq, handler: () => avatar.getState() },
+    'panel:hide': { schema: emptyReq, handler: () => deps.hidePanel() },
     'settings:get': {
       schema: settingsGetReq,
       handler: (req) => {

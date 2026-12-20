@@ -101,3 +101,8 @@ export const settingsSetReq = z
   })
 
 export const emptyReq = z.undefined()
+
+export const avatarInteractiveReq = z.object({ interactive: z.boolean() }).strict()
+
+const delta = z.number().finite().min(-10_000).max(10_000)
+export const avatarDragReq = z.object({ dx: delta, dy: delta }).strict()

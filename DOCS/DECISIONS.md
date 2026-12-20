@@ -17,3 +17,12 @@ One line per decision that changes or interprets the docs (Implementation Plan �
 - Hotkey default for "Leave me alone" (cut off in the Backend Schema PDF) is `CommandOrControl+Alt+L`, matching TRD §4.3.
 - Inter / Pixelify Sans are not bundled yet; the system font is used until the UI phases (never a network font).
 - Dev and packaged builds share `%APPDATA%\Kokoro\kokoro.db`.
+
+## Phase 1 (v0.1 Alive)
+
+- **Placeholder sprites are generated in code** (`scripts/gen-sprites.mjs`, no dependencies): an original lavender blob with a sprout, made from the UI/UX palette. You can redraw them in LibreSprite/Piskel at any time; keep the file names, frame counts (idle 4, blink 3, 32×32) and the feet on the bottom rows.
+- **The avatar window is `focusable: false`**, so clicking or dragging Kokoro never takes the keyboard from the app you are typing in. Phase 2 will make it focusable only while the bubble text box is in use.
+- **Only the sprite has to stay on screen.** The transparent part of the window may hang off an edge. Position maths lives in pure functions (`src/main/windows/position.ts`) and is unit-tested.
+- **Tray icons are drawn in code** (`src/main/system/trayIcon.ts`), so there are no binary icon files to keep in sync.
+- **Menu items for later phases are shown disabled**, labelled with the version that adds them, so the menu layout is final from v0.1.
+- **The panel window is created hidden at start-up**, so the first open is instant. It is destroyed after 10 minutes hidden, to save RAM (TRD §9).
