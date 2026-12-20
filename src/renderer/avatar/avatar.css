@@ -1,0 +1,25 @@
+html,
+body,
+#root {
+  background: transparent;
+  overflow: hidden;
+  height: 100%;
+}
+
+.avatar-stage {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 8px 4px 0;
+}
+
+/* Temporary stand-in until the sprite sheets exist (Phase 1). */
+.placeholder-blob {
+  width: 72px;
+  height: 64px;
+  border-radius: 50% 50% 44% 44%;
+  background: #b9a7ff;
+  border: 3px solid #2d2170;
+  box-shadow: inset -8px -6px 0 #7c5cff;
+}

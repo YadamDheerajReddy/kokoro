@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+/* Visual system tokens (UI/UX Brief §7). Inter/Pixelify Sans get bundled locally in a later
+   phase; until then the system UI font is used (no network font loading, ever). */
+@theme {
+  --color-primary: #7c5cff;
+  --color-primary-soft: #f3f0ff;
+  --color-ink: #141824;
+  --color-body: #1f2430;
+  --color-muted: #6b7285;
+  --color-surface: #ffffff;
+  --color-panel: #fafafd;
+  --color-success: #1f9d55;
+  --color-warning: #f0a500;
+  --color-danger: #e5484d;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer components {
+  .btn {
+    @apply rounded-lg bg-primary-soft px-3 py-2 text-sm font-medium text-[#4b33c7] hover:bg-[#e6e0ff] focus-visible:outline-2 focus-visible:outline-primary;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
