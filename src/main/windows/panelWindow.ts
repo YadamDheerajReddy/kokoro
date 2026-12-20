@@ -5,6 +5,7 @@ import { BrowserWindow } from 'electron'
 import { PANEL_WINDOW } from '@shared/constants'
 import type { Box } from '@shared/avatarLayout'
 import type { PanelRoute } from '@shared/types'
+import type { EventChannel, EventMap } from '@shared/ipc-contract'
 import { loadPage, lockDown, secureWebPreferences } from './common'
 import { panelPosition, type WorkArea } from './position'
 import { log } from '../logger'
@@ -27,6 +28,11 @@ export class PanelController {
 
   get webContentsId(): number | undefined {
     return this.win?.webContents.id
+  }
+
+  /** Push an event to the panel if it exists (it may be destroyed while hidden). */
+  send<E extends EventChannel>(channel: E, payload: EventMap[E]): void {
+    if (this.win && !this.win.isDestroyed()) this.win.webContents.send(channel, payload)
   }
 
   isVisible(): boolean {

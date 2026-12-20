@@ -2,7 +2,7 @@
 // - Hovering the sprite makes the window catch the mouse; leaving makes it click-through again.
 // - Pointer drag sends screen-space deltas to main (batched per animation frame).
 // - A press that moves less than 4 px counts as a click.
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 const CLICK_THRESHOLD_PX = 4
 
@@ -86,13 +86,29 @@ export function useAvatarPointer() {
     void window.kokoro.avatar.contextMenu()
   }, [])
 
-  return {
-    onMouseEnter,
-    onMouseLeave,
-    onPointerDown,
-    onPointerMove,
-    onPointerUp,
-    onPointerCancel: onPointerUp,
-    onContextMenu
-  }
+  const isHovering = useCallback(() => hovering.current || start.current !== null, [])
+
+  return useMemo(
+    () => ({
+      handlers: {
+        onMouseEnter,
+        onMouseLeave,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp,
+        onPointerCancel: onPointerUp,
+        onContextMenu
+      },
+      isHovering
+    }),
+    [
+      onMouseEnter,
+      onMouseLeave,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onContextMenu,
+      isHovering
+    ]
+  )
 }

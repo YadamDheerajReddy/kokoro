@@ -5,6 +5,8 @@ import type { InvokeChannel, InvokeReq, InvokeRes } from '@shared/ipc-contract'
 import {
   avatarDragReq,
   avatarInteractiveReq,
+  bubbleRespondReq,
+  bubbleSizeReq,
   emptyReq,
   settingsGetReq,
   settingsSetReq,
@@ -12,7 +14,13 @@ import {
 } from '@shared/schemas'
 import type { SettingsRepo } from '../db/repos/settingsRepo'
 import type { EventBus } from '../core/eventBus'
-import type { AppInfo, AvatarStatePayload } from '@shared/types'
+import type {
+  AppInfo,
+  AvatarStatePayload,
+  BubbleAction,
+  CheckinView,
+  StatusView
+} from '@shared/types'
 
 /** What the avatar window can ask main to do (implemented by AvatarController). */
 export interface AvatarActions {
@@ -22,12 +30,17 @@ export interface AvatarActions {
   click(): void
   contextMenu(): void
   getState(): AvatarStatePayload
+  setBubbleHeight(height: number): void
+  focusInput(): void
 }
 
 export interface RouterDeps {
   settings: SettingsRepo
   bus: EventBus
   avatar: AvatarActions
+  respond: (input: { id: string; action: BubbleAction; value?: string; typed?: boolean }) => void
+  checkinsToday: () => CheckinView[]
+  status: () => StatusView
   hidePanel: () => void
   appInfo: () => AppInfo
   quit: () => void
@@ -58,7 +71,15 @@ export function createRoutes(deps: RouterDeps): Routes {
     'avatar:click': { schema: emptyReq, handler: () => avatar.click() },
     'avatar:contextMenu': { schema: emptyReq, handler: () => avatar.contextMenu() },
     'avatar:getState': { schema: emptyReq, handler: () => avatar.getState() },
+    'avatar:bubbleSize': {
+      schema: bubbleSizeReq,
+      handler: (req) => avatar.setBubbleHeight(req.height)
+    },
+    'avatar:focusInput': { schema: emptyReq, handler: () => avatar.focusInput() },
+    'bubble:respond': { schema: bubbleRespondReq, handler: (req) => deps.respond(req) },
     'panel:hide': { schema: emptyReq, handler: () => deps.hidePanel() },
+    'checkins:today': { schema: emptyReq, handler: () => deps.checkinsToday() },
+    'status:get': { schema: emptyReq, handler: () => deps.status() },
     'settings:get': {
       schema: settingsGetReq,
       handler: (req) => {

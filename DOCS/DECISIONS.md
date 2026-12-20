@@ -26,3 +26,18 @@ One line per decision that changes or interprets the docs (Implementation Plan �
 - **Tray icons are drawn in code** (`src/main/system/trayIcon.ts`), so there are no binary icon files to keep in sync.
 - **Menu items for later phases are shown disabled**, labelled with the version that adds them, so the menu layout is final from v0.1.
 - **The panel window is created hidden at start-up**, so the first open is instant. It is destroyed after 10 minutes hidden, to save RAM (TRD §9).
+
+## Phase 2 (v0.2 Talks)
+
+- **Gate order follows App Flow §5**: stale body → paused → focus → snooze → work hours → 20-minute gap → back-off (50% deferred 20 min) → user away → full-screen. Full-screen is checked last, so `fullscreen_skip` is logged only when it is the real reason, once per request.
+- **"User away" (idle ≥ 10 min) defers bubbles.** Not spelled out in the docs; showing a 45 s bubble to an empty chair would only add an `ignore` and push towards back-off.
+- **Back-off turns off only after at least 3 new outcomes** since it turned on (with a ≥ 60% answer rate), so it can't flicker on and off. It resets every new day. The window keeps the last 10 outcomes; an ignored bubble counts as half a dismissal.
+- **Mood times are stable across restarts**: the minute inside each window comes from a hash of the date, not `Math.random`. Windows shift with your work start (relative to 09:30).
+- **There is no `answered` event kind** (Backend Schema allow-list). Answers live in `checkins`; dismiss/ignore also get events, because back-off reads them.
+- **A pulse dropped by the gates is rescheduled**, so Kokoro never goes quiet for the rest of the day by accident.
+- **"Leave me alone" closes an open bubble as dismissed, without counting it towards back-off.** You asked for quiet; that's not a signal of annoyance.
+- **The bubble's 45 s timer runs in the renderer** (it pauses on hover and stops once you type). Main keeps a 10-minute safety timer in case the renderer dies.
+- **Keyboard focus**: the window becomes focusable only when you click "Something else…" or the text box, and gives focus back as soon as the bubble closes.
+- **The window grows upward** to fit the bubble, keeping Kokoro's feet in place. Near the left edge of the screen the layout flips (bubble anchored left), so the bubble never goes off screen.
+- **Pulse replies**: up to two open top-3 tasks, then your last answer, then "Something else…". Typed answers are matched to a project by keyword (fallback: Unsorted).
+- **Developer menu** (tray, dev builds only): time travel +30 min / +2 h, force a pulse or mood, reset back-off. Time travel uses the same `OffsetClock` the scheduler reads.

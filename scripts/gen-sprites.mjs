@@ -77,7 +77,7 @@ function put(f, x, y, color) {
  * @param rx   horizontal body radius
  * @param eyes 'open' | 'half' | 'closed'
  */
-function drawKokoro({ ry, rx, eyes }) {
+function drawKokoro({ ry, rx, eyes, mouth = 'smile' }) {
   const f = newFrame()
   const bottom = 27.5 // body bottom edge (feet below it never move)
   const cx = 16
@@ -158,9 +158,25 @@ function drawKokoro({ ry, rx, eyes }) {
   put(f, 21, ey + 3, C.cheek)
   put(f, 22, ey + 3, C.cheek)
 
-  // tiny smile
-  put(f, 15, ey + 4, C.outline)
-  put(f, 16, ey + 4, C.outline)
+  // mouth: tiny smile, or open (talking)
+  if (mouth === 'open') {
+    put(f, 15, ey + 4, C.outline)
+    put(f, 16, ey + 4, C.outline)
+    put(f, 15, ey + 5, C.cheek)
+    put(f, 16, ey + 5, C.cheek)
+    put(f, 14, ey + 5, C.outline)
+    put(f, 17, ey + 5, C.outline)
+    put(f, 15, ey + 6, C.outline)
+    put(f, 16, ey + 6, C.outline)
+  } else if (mouth === 'small') {
+    put(f, 15, ey + 4, C.outline)
+    put(f, 16, ey + 4, C.outline)
+    put(f, 15, ey + 5, C.outline)
+    put(f, 16, ey + 5, C.outline)
+  } else {
+    put(f, 15, ey + 4, C.outline)
+    put(f, 16, ey + 4, C.outline)
+  }
 
   return f
 }
@@ -200,6 +216,13 @@ const sheets = {
     drawKokoro({ ry: 9.5, rx: 10.7, eyes: 'open' })
   ],
   // blink: 3 frames, one-shot
+  // talk: 4 frames, loops while a bubble is open
+  kokoro_talk: [
+    drawKokoro({ ry: 9, rx: 11, eyes: 'open', mouth: 'small' }),
+    drawKokoro({ ry: 9.5, rx: 10.8, eyes: 'open', mouth: 'open' }),
+    drawKokoro({ ry: 9, rx: 11, eyes: 'open', mouth: 'smile' }),
+    drawKokoro({ ry: 9.5, rx: 10.8, eyes: 'open', mouth: 'open' })
+  ],
   kokoro_blink: [
     drawKokoro({ ry: 9, rx: 11, eyes: 'half' }),
     drawKokoro({ ry: 9, rx: 11, eyes: 'closed' }),

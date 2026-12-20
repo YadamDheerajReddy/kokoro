@@ -20,13 +20,27 @@ function setup() {
     getState: vi.fn(() => ({
       base: 'idle' as const,
       scale: 3 as const,
-      reducedMotion: false
-    }))
+      reducedMotion: false,
+      side: 'right' as const,
+      backoff: false
+    })),
+    setBubbleHeight: vi.fn(),
+    focusInput: vi.fn()
   }
+  const respond = vi.fn()
   const routes = createRoutes({
     settings,
     bus,
     avatar,
+    respond,
+    checkinsToday: () => [],
+    status: () => ({
+      paused: false,
+      snoozeUntil: null,
+      backoff: false,
+      nextPulseAt: null,
+      clockOffsetMin: 0
+    }),
     hidePanel: vi.fn(),
     appInfo: () => ({
       version: 'test',
@@ -38,8 +52,46 @@ function setup() {
     }),
     quit: vi.fn()
   })
-  return { routes, bus, settings, avatar }
+  return { routes, bus, settings, avatar, respond }
 }
+
+describe('bubble IPC', () => {
+  it('forwards a valid response', async () => {
+    const { routes, respond } = setup()
+    await dispatch(routes, 'bubble:respond', {
+      id: 'pulse-1',
+      action: 'reply',
+      value: 'hi',
+      typed: true
+    })
+    expect(respond).toHaveBeenCalledWith({
+      id: 'pulse-1',
+      action: 'reply',
+      value: 'hi',
+      typed: true
+    })
+  })
+
+  it.each([
+    ['unknown action', { id: 'x', action: 'explode' }],
+    ['missing id', { action: 'dismiss' }],
+    ['huge text', { id: 'x', action: 'reply', value: 'a'.repeat(501) }],
+    ['extra field', { id: 'x', action: 'dismiss', evil: 1 }]
+  ])('rejects %s', async (_label, payload) => {
+    const { routes, respond } = setup()
+    await expect(dispatch(routes, 'bubble:respond', payload)).rejects.toBeInstanceOf(
+      IpcValidationError
+    )
+    expect(respond).not.toHaveBeenCalled()
+  })
+
+  it('rejects a negative bubble height', async () => {
+    const { routes } = setup()
+    await expect(dispatch(routes, 'avatar:bubbleSize', { height: -1 })).rejects.toBeInstanceOf(
+      IpcValidationError
+    )
+  })
+})
 
 describe('avatar IPC', () => {
   it('forwards a valid drag delta', async () => {
